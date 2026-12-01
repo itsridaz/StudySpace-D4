@@ -1,0 +1,28 @@
+@model StatCardsViewModel
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-lav"><i class="bi bi-list-check"></i></div>
+            <div><div class="stat-label">Total tasks</div><div class="stat-value">@Model.Tasks.Total</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-mint"><i class="bi bi-check2-circle"></i></div>
+            <div><div class="stat-label">Completed</div><div class="stat-value">@Model.Tasks.Completed</div><div class="stat-sub">@Model.Tasks.CompletionRate% done</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-amber"><i class="bi bi-hourglass-split"></i></div>
+            <div><div class="stat-label">Pending</div><div class="stat-value">@Model.Tasks.Pending</div><div class="stat-sub">@Model.Tasks.Overdue overdue</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-rose"><i class="bi bi-stopwatch"></i></div>
+            <div><div class="stat-label">Focus today</div><div class="stat-value">@TimeFormat.Duration(Model.Sessions.TodayMinutes)</div><div class="stat-sub">@Model.Sessions.TodaySessions session(s)</div></div>
+        </div>
+    </div>
+</div>

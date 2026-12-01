@@ -1,0 +1,64 @@
+@{
+    ViewData["Title"] = "Notes";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Notes</h1>
+        <p class="text-muted mb-0">Write, organise and search your study notes.</p>
+    </div>
+    <button type="button" class="btn btn-primary" id="btnNewNote"><i class="bi bi-plus-lg me-1"></i>New note</button>
+</div>
+
+<div class="filter-bar">
+    <div class="row g-2">
+        <div class="col-12 col-md-8">
+            <div class="input-icon"><i class="bi bi-search"></i><input id="nSearch" type="search" class="form-control" placeholder="Search notes by title, content or category..." /></div>
+        </div>
+        <div class="col-12 col-md-4">
+            <select id="nCategory" class="form-select" aria-label="Category"><option value="">All categories</option></select>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3" id="noteGrid">
+    <div class="col-12"><div class="card-soft empty-state"><i class="bi bi-hourglass"></i>Loading notes...</div></div>
+</div>
+
+<div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <form class="modal-content" id="noteForm" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="noteModalTitle">New note</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="noteError" class="alert alert-danger py-2 d-none"></div>
+                <input type="hidden" id="noteId" value="0" />
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label" for="noteTitle">Title</label>
+                        <input type="text" id="noteTitle" class="form-control" maxlength="150" placeholder="Note title" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="noteCategory">Category</label>
+                        <input type="text" id="noteCategory" class="form-control" maxlength="60" list="categoryList" placeholder="e.g. Lecture" />
+                        <datalist id="categoryList"></datalist>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="noteContent">Content</label>
+                        <textarea id="noteContent" class="form-control" rows="10" maxlength="20000" placeholder="Start writing..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="noteSave">Save note</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/notes.js" asp-append-version="true"></script>
+}

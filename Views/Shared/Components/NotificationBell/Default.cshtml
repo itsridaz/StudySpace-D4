@@ -1,0 +1,29 @@
+@model List<NotificationMessage>
+
+<div class="dropdown">
+    <button class="btn-icon position-relative" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifications">
+        <i class="bi bi-bell fs-5"></i>
+        <span id="bellBadge" class="bell-badge @(Model.Any() ? "" : "d-none")">@Model.Count</span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end shadow border-0 notif-menu">
+        <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+            <strong>Notifications</strong>
+            <button type="button" class="btn btn-sm btn-soft" id="bellClear">Clear</button>
+        </div>
+        <ul class="list-unstyled mb-0 notif-list" id="bellList">
+            @foreach (var n in Model)
+            {
+                var icon = n.Type == "success" ? "bi-check-circle-fill" : n.Type == "warning" ? "bi-exclamation-triangle-fill" : "bi-info-circle-fill";
+                <li class="notif-item notif-@n.Type">
+                    <i class="bi @icon notif-icon"></i>
+                    <div>
+                        <div class="fw-semibold small">@n.Title</div>
+                        <div class="small text-muted">@n.Message</div>
+                        <div class="notif-time">@n.CreatedAt.ToString("h:mm tt")</div>
+                    </div>
+                </li>
+            }
+        </ul>
+        <div id="bellEmpty" class="text-center text-muted small py-4 @(Model.Any() ? "d-none" : "")">You are all caught up.</div>
+    </div>
+</div>

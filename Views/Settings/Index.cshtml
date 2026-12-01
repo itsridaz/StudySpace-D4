@@ -1,0 +1,108 @@
+@model SettingsViewModel
+@{
+    ViewData["Title"] = "Settings";
+    var profileErrors = ViewData["ProfileErrors"] as List<string>;
+    var passwordErrors = ViewData["PasswordErrors"] as List<string>;
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Profile &amp; settings</h1>
+        <p class="text-muted mb-0">Manage your account information and security.</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card-soft">
+            <div class="card-title">Profile information</div>
+
+            <form asp-action="UpdateProfile" method="post" novalidate>
+                @if (profileErrors != null)
+                {
+                    <div class="text-danger small mb-3">
+                        @foreach (var e in profileErrors) { <div>@e</div> }
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input class="form-control" value="@Model.Email" disabled />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Profile.FullName" class="form-label"></label>
+                    <input asp-for="Profile.FullName" class="form-control" />
+                    <span asp-validation-for="Profile.FullName" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Profile.University" class="form-label"></label>
+                        <input asp-for="Profile.University" class="form-control" />
+                        <span asp-validation-for="Profile.University" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Profile.Major" class="form-label"></label>
+                        <input asp-for="Profile.Major" class="form-control" />
+                        <span asp-validation-for="Profile.Major" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Profile.DailyGoalMinutes" class="form-label"></label>
+                    <input asp-for="Profile.DailyGoalMinutes" type="number" min="15" max="720" step="5" class="form-control" />
+                    <span asp-validation-for="Profile.DailyGoalMinutes" class="text-danger"></span>
+                    <div class="form-text">Used for the goal bar on your dashboard and focus page.</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save changes</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card-soft mb-3" style="height:auto">
+            <div class="card-title">Change password</div>
+
+            <form asp-action="ChangePassword" method="post" novalidate>
+                @if (passwordErrors != null)
+                {
+                    <div class="text-danger small mb-3">
+                        @foreach (var e in passwordErrors) { <div>@e</div> }
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label asp-for="PasswordForm.CurrentPassword" class="form-label"></label>
+                    <input asp-for="PasswordForm.CurrentPassword" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="PasswordForm.CurrentPassword" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="PasswordForm.NewPassword" class="form-label"></label>
+                    <input asp-for="PasswordForm.NewPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="PasswordForm.NewPassword" class="text-danger"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="PasswordForm.ConfirmPassword" class="form-label"></label>
+                    <input asp-for="PasswordForm.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="PasswordForm.ConfirmPassword" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-outline-primary">Update password</button>
+            </form>
+        </div>
+
+        <div class="card-soft" style="height:auto">
+            <div class="card-title">Account</div>
+            <ul class="mini-list">
+                <li><span class="text-muted">Member since</span><span class="fw-semibold">@Model.MemberSince.ToString("MMMM d, yyyy")</span></li>
+                <li><span class="text-muted">Sign-in email</span><span class="fw-semibold">@Model.Email</span></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

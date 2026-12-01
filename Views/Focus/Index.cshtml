@@ -1,0 +1,94 @@
+@model FocusViewModel
+@{
+    ViewData["Title"] = "Focus Timer";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Focus Timer</h1>
+        <p class="text-muted mb-0">Work in focused Pomodoro sessions. Completed sessions are saved automatically.</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card-soft timer-card" id="timerCard" data-goal="@Model.DailyGoalMinutes">
+            <div class="mode-tabs" role="tablist">
+                <button type="button" class="mode-tab active" data-mode="focus">Focus · 25 min</button>
+                <button type="button" class="mode-tab" data-mode="short">Short break · 5 min</button>
+                <button type="button" class="mode-tab" data-mode="long">Long break · 15 min</button>
+            </div>
+
+            <div class="timer-wrap" id="timerWrap">
+                <svg width="250" height="250" viewBox="0 0 200 200" aria-hidden="true">
+                    <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
+                    <circle class="ring-fg" id="timerRing" cx="100" cy="100" r="90"></circle>
+                </svg>
+                <div class="timer-center">
+                    <div class="timer-time" id="timerDisplay">25:00</div>
+                    <div class="timer-label" id="timerLabel">Focus</div>
+                </div>
+            </div>
+
+            <div class="mx-auto mb-4" style="max-width:340px">
+                <label class="form-label text-start d-block" for="focusTask">What are you working on?</label>
+                <select id="focusTask" class="form-select">
+                    <option value="">General focus (no task)</option>
+                    @foreach (var t in Model.PendingTasks)
+                    {
+                        <option value="@t.Id" selected="@(Model.SelectedTaskId == t.Id)">@t.Title</option>
+                    }
+                </select>
+            </div>
+
+            <div class="d-flex gap-2 justify-content-center">
+                <button type="button" class="btn btn-primary px-4" id="btnStart"><i class="bi bi-play-fill me-1"></i>Start</button>
+                <button type="button" class="btn btn-outline-primary px-4" id="btnReset"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="row g-3 mb-3">
+            <div class="col-6"><div class="stat-card"><div class="stat-icon bg-lav"><i class="bi bi-check2-all"></i></div><div><div class="stat-label">Sessions today</div><div class="stat-value" id="statTodaySessions">@Model.Stats.TodaySessions</div></div></div></div>
+            <div class="col-6"><div class="stat-card"><div class="stat-icon bg-rose"><i class="bi bi-clock-history"></i></div><div><div class="stat-label">Focus today</div><div class="stat-value" id="statTodayMinutes">@TimeFormat.Duration(Model.Stats.TodayMinutes)</div></div></div></div>
+            <div class="col-6"><div class="stat-card"><div class="stat-icon bg-mint"><i class="bi bi-calendar-week"></i></div><div><div class="stat-label">Last 7 days</div><div class="stat-value" id="statWeekMinutes">@TimeFormat.Duration(Model.Stats.WeekMinutes)</div></div></div></div>
+            <div class="col-6"><div class="stat-card"><div class="stat-icon bg-amber"><i class="bi bi-trophy"></i></div><div><div class="stat-label">All-time sessions</div><div class="stat-value" id="statTotalSessions">@Model.Stats.TotalSessions</div></div></div></div>
+        </div>
+
+        <div class="card-soft mb-3" style="height:auto">
+            <div class="d-flex justify-content-between mb-2">
+                <div class="fw-bold">Daily goal</div>
+                <div class="text-muted small" id="goalText">@Model.Stats.TodayMinutes / @Model.DailyGoalMinutes min (@Model.GoalPercent%)</div>
+            </div>
+            <div class="progress"><div class="progress-bar" id="goalBar" style="width:@Model.GoalPercent%"></div></div>
+        </div>
+
+        <div class="card-soft" style="height:auto">
+            <div class="card-title">Recent sessions</div>
+            @if (!Model.Recent.Any())
+            {
+                <ul class="mini-list" id="recentSessions"><li class="text-muted">No sessions yet. Complete your first focus session!</li></ul>
+            }
+            else
+            {
+                <ul class="mini-list" id="recentSessions">
+                    @foreach (var s in Model.Recent)
+                    {
+                        <li>
+                            <div class="min-w-0">
+                                <div class="mini-title">@(s.TaskTitle ?? "General focus")</div>
+                                <div class="mini-sub">@s.CompletedAt.ToString("MMM d, h:mm tt")</div>
+                            </div>
+                            <span class="pill">@s.DurationMinutes min</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/focus.js" asp-append-version="true"></script>
+}

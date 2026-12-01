@@ -1,0 +1,101 @@
+@model ProgressViewModel
+@{
+    ViewData["Title"] = "Progress";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Your progress</h1>
+        <p class="text-muted mb-0">Everything below is calculated from your real tasks and focus sessions.</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card"><div class="stat-icon bg-mint"><i class="bi bi-check2-circle"></i></div>
+            <div><div class="stat-label">Tasks completed</div><div class="stat-value">@Model.Tasks.Completed</div><div class="stat-sub">of @Model.Tasks.Total total</div></div></div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card"><div class="stat-icon bg-lav"><i class="bi bi-percent"></i></div>
+            <div><div class="stat-label">Completion rate</div><div class="stat-value">@Model.Tasks.CompletionRate%</div><div class="stat-sub">@Model.Tasks.Overdue overdue</div></div></div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card"><div class="stat-icon bg-rose"><i class="bi bi-clock-history"></i></div>
+            <div><div class="stat-label">Total study time</div><div class="stat-value">@TimeFormat.Duration(Model.Sessions.TotalMinutes)</div><div class="stat-sub">@Model.Sessions.TotalSessions session(s)</div></div></div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card"><div class="stat-icon bg-sky"><i class="bi bi-calendar-week"></i></div>
+            <div><div class="stat-label">Last 7 days</div><div class="stat-value">@TimeFormat.Duration(Model.Sessions.WeekMinutes)</div><div class="stat-sub">Today: @TimeFormat.Duration(Model.Sessions.TodayMinutes)</div></div></div>
+    </div>
+</div>
+
+<div class="card-soft mb-4" style="height:auto">
+    <div class="d-flex justify-content-between mb-2">
+        <div class="fw-bold">Task completion</div>
+        <div class="text-muted small">@Model.Tasks.Completed / @Model.Tasks.Total</div>
+    </div>
+    <div class="progress"><div class="progress-bar" style="width:@Model.Tasks.CompletionRate%"></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card-soft">
+            <div class="card-title">Daily focus minutes – last 14 days</div>
+            <div class="chart-box"><canvas id="focusChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card-soft">
+            <div class="card-title">Tasks completed per day – last 14 days</div>
+            <div class="chart-box"><canvas id="tasksChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="card-soft" style="height:auto">
+    <div class="card-title">Recent study sessions</div>
+    @if (!Model.RecentSessions.Any())
+    {
+        <div class="empty-state"><i class="bi bi-stopwatch"></i>No sessions recorded yet. <a asp-controller="Focus" asp-action="Index">Start your first one</a>.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Date</th><th>Task</th><th class="text-end">Duration</th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model.RecentSessions)
+                    {
+                        <tr>
+                            <td>@s.CompletedAt.ToString("MMM d, yyyy · h:mm tt")</td>
+                            <td>@(s.TaskTitle ?? "General focus")</td>
+                            <td class="text-end"><span class="pill">@s.DurationMinutes min</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.js"></script>
+    <script>
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#7b7899';
+        var labels = @Json.Serialize(Model.FocusPerDay.Select(d => d.Date.ToString("MMM d")));
+        var scales = { y: { beginAtZero: true, grid: { color: '#f0ecff' }, ticks: { precision: 0 } }, x: { grid: { display: false } } };
+
+        new Chart(document.getElementById('focusChart'), {
+            type: 'bar',
+            data: { labels: labels, datasets: [{ label: 'Minutes', data: @Json.Serialize(Model.FocusPerDay.Select(d => d.Value)), backgroundColor: '#a58bff', hoverBackgroundColor: '#7c5cfc', borderRadius: 6, maxBarThickness: 26 }] },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: scales }
+        });
+
+        new Chart(document.getElementById('tasksChart'), {
+            type: 'line',
+            data: { labels: labels, datasets: [{ label: 'Tasks completed', data: @Json.Serialize(Model.TasksCompletedPerDay.Select(d => d.Value)), borderColor: '#3cc9a0', backgroundColor: 'rgba(60,201,160,.15)', fill: true, tension: .35, pointRadius: 3 }] },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: scales }
+        });
+    </script>
+}

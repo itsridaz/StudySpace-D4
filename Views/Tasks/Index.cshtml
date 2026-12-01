@@ -1,0 +1,110 @@
+@{
+    ViewData["Title"] = "Study Planner";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Study Planner</h1>
+        <p class="text-muted mb-0">Manage your tasks, assignments and deadlines.</p>
+    </div>
+    <button type="button" class="btn btn-primary" id="btnNewTask"><i class="bi bi-plus-lg me-1"></i>New task</button>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon bg-lav"><i class="bi bi-list-check"></i></div><div><div class="stat-label">Total</div><div class="stat-value" id="sTotal">–</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon bg-amber"><i class="bi bi-hourglass-split"></i></div><div><div class="stat-label">Pending</div><div class="stat-value" id="sPending">–</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon bg-mint"><i class="bi bi-check2-circle"></i></div><div><div class="stat-label">Completed</div><div class="stat-value" id="sDone">–</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon bg-rose"><i class="bi bi-exclamation-circle"></i></div><div><div class="stat-label">Overdue</div><div class="stat-value" id="sOverdue">–</div></div></div></div>
+</div>
+
+<div class="filter-bar">
+    <div class="row g-2 align-items-center">
+        <div class="col-12 col-lg-4">
+            <div class="input-icon"><i class="bi bi-search"></i><input id="fSearch" type="search" class="form-control" placeholder="Search tasks..." /></div>
+        </div>
+        <div class="col-6 col-lg-2">
+            <select id="fStatus" class="form-select" aria-label="Status">
+                <option value="">All status</option>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="overdue">Overdue</option>
+            </select>
+        </div>
+        <div class="col-6 col-lg-2">
+            <select id="fPriority" class="form-select" aria-label="Priority">
+                <option value="">All priorities</option>
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+            </select>
+        </div>
+        <div class="col-6 col-lg-2">
+            <select id="fSubject" class="form-select" aria-label="Subject"><option value="">All subjects</option></select>
+        </div>
+        <div class="col-6 col-lg-2">
+            <select id="fSort" class="form-select" aria-label="Sort by">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="due">Due date</option>
+                <option value="priority">Priority</option>
+                <option value="title">Title A–Z</option>
+            </select>
+        </div>
+    </div>
+    <div class="mt-2 text-end"><button type="button" id="btnClearFilters" class="btn btn-sm btn-soft">Clear filters</button></div>
+</div>
+
+<div id="taskList" class="task-list">
+    <div class="empty-state"><i class="bi bi-hourglass"></i>Loading tasks...</div>
+</div>
+
+<!-- Add / edit modal -->
+<div class="modal fade" id="taskModal" tabindex="-1" aria-labelledby="taskModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="taskForm" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="taskModalTitle">New task</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="taskError" class="alert alert-danger py-2 d-none"></div>
+                <input type="hidden" id="taskId" value="0" />
+                <div class="mb-3">
+                    <label class="form-label" for="taskTitle">Title</label>
+                    <input type="text" id="taskTitle" class="form-control" maxlength="150" placeholder="e.g. Finish database assignment" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="taskDescription">Description</label>
+                    <textarea id="taskDescription" class="form-control" rows="3" maxlength="1000" placeholder="Optional details..."></textarea>
+                </div>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="taskSubject">Subject / category</label>
+                        <input type="text" id="taskSubject" class="form-control" maxlength="60" list="subjectList" placeholder="e.g. Databases" />
+                        <datalist id="subjectList"></datalist>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="taskPriority">Priority</label>
+                        <select id="taskPriority" class="form-select">
+                            <option>Low</option>
+                            <option selected>Medium</option>
+                            <option>High</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="taskDue">Due date</label>
+                        <input type="date" id="taskDue" class="form-control" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="taskSave">Save task</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/tasks.js" asp-append-version="true"></script>
+}

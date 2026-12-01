@@ -1,0 +1,147 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var firstName = Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "there";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h3 fw-bold mb-1">@Model.Greeting, @firstName 👋</h1>
+        <p class="text-muted mb-0">@DateTime.Now.ToString("dddd, MMMM d")</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Tasks" asp-action="Index" asp-route-new="1" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New task</a>
+        <a asp-controller="Focus" asp-action="Index" class="btn btn-outline-primary"><i class="bi bi-stopwatch me-1"></i>Start focus</a>
+        <a asp-controller="Notes" asp-action="Index" asp-route-new="1" class="btn btn-outline-primary"><i class="bi bi-journal-plus me-1"></i>New note</a>
+    </div>
+</div>
+
+@await Component.InvokeAsync("StatCards")
+
+<div class="card-soft mb-4" style="height:auto">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="fw-bold">Daily focus goal</div>
+        <div class="text-muted small">@Model.Sessions.TodayMinutes / @Model.DailyGoalMinutes min</div>
+    </div>
+    <div class="progress"><div class="progress-bar" style="width:@Model.GoalPercent%"></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card-soft">
+            <div class="card-title">Focus minutes – last 7 days <span class="pill">@TimeFormat.Duration(Model.Sessions.WeekMinutes) this week</span></div>
+            <div class="chart-box"><canvas id="weeklyChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-soft">
+            <div class="card-title">Task overview</div>
+            @if (Model.Tasks.Total == 0)
+            {
+                <div class="empty-state"><i class="bi bi-pie-chart"></i>Add a task to see your overview.</div>
+            }
+            else
+            {
+                <div class="chart-box"><canvas id="taskChart"></canvas></div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        @await Component.InvokeAsync("UpcomingDeadlines")
+    </div>
+    <div class="col-lg-4">
+        <div class="card-soft">
+            <div class="card-title">Today's study sessions <a asp-controller="Focus" asp-action="Index" class="small fw-semibold">Start one</a></div>
+            @if (!Model.TodaySessions.Any())
+            {
+                <div class="empty-state"><i class="bi bi-stopwatch"></i>No sessions yet today.</div>
+            }
+            else
+            {
+                <ul class="mini-list">
+                    @foreach (var s in Model.TodaySessions)
+                    {
+                        <li>
+                            <div class="min-w-0">
+                                <div class="mini-title">@(s.TaskTitle ?? "General focus")</div>
+                                <div class="mini-sub">@s.CompletedAt.ToString("h:mm tt")</div>
+                            </div>
+                            <span class="pill">@s.DurationMinutes min</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-soft">
+            <div class="card-title">Recent tasks <span class="pill">@Model.NoteCount note(s)</span></div>
+            @if (!Model.Recent.Any())
+            {
+                <div class="empty-state"><i class="bi bi-clipboard"></i>No tasks yet.</div>
+            }
+            else
+            {
+                <ul class="mini-list">
+                    @foreach (var t in Model.Recent)
+                    {
+                        <li>
+                            <div class="min-w-0">
+                                <div class="mini-title @(t.IsCompleted ? "text-decoration-line-through text-muted" : "")">@t.Title</div>
+                                <div class="mini-sub">@t.CreatedAt.ToString("MMM d, h:mm tt")</div>
+                            </div>
+                            <span class="pill pill-@t.Priority.ToLower()">@t.Priority</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.js"></script>
+    <script>
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#7b7899';
+
+        new Chart(document.getElementById('weeklyChart'), {
+            type: 'bar',
+            data: {
+                labels: @Json.Serialize(Model.WeeklyMinutes.Select(d => d.Date.ToString("ddd d"))),
+                datasets: [{
+                    label: 'Minutes',
+                    data: @Json.Serialize(Model.WeeklyMinutes.Select(d => d.Value)),
+                    backgroundColor: '#a58bff',
+                    hoverBackgroundColor: '#7c5cfc',
+                    borderRadius: 8,
+                    maxBarThickness: 38
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, grid: { color: '#f0ecff' }, ticks: { precision: 0 } }, x: { grid: { display: false } } }
+            }
+        });
+
+        var taskCanvas = document.getElementById('taskChart');
+        if (taskCanvas) {
+            new Chart(taskCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Pending', 'Overdue'],
+                    datasets: [{
+                        data: [@Model.Tasks.Completed, @(Model.Tasks.Pending - Model.Tasks.Overdue), @Model.Tasks.Overdue],
+                        backgroundColor: ['#3cc9a0', '#a58bff', '#f0587f'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+    </script>
+}

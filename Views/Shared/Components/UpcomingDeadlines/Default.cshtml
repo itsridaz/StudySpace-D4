@@ -1,0 +1,25 @@
+@model List<StudyTask>
+
+<div class="card-soft">
+    <div class="card-title">Upcoming deadlines <a asp-controller="Tasks" asp-action="Index" class="small fw-semibold">View all</a></div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><i class="bi bi-calendar-check"></i>No upcoming deadlines.</div>
+    }
+    else
+    {
+        <ul class="mini-list">
+            @foreach (var t in Model)
+            {
+                var overdue = t.DueDate.HasValue && t.DueDate.Value.Date < DateTime.Today;
+                <li>
+                    <div class="min-w-0">
+                        <div class="mini-title">@t.Title</div>
+                        <div class="mini-sub">@(t.Subject ?? "No subject")</div>
+                    </div>
+                    <span class="pill @(overdue ? "pill-overdue" : "pill-date")">@t.DueDate.Value.ToString("MMM d")</span>
+                </li>
+            }
+        </ul>
+    }
+</div>
